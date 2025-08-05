@@ -1,11 +1,11 @@
 import { StatusBar } from "expo-status-bar";
-import { ActivityIndicator, Image, KeyboardAvoidingView, ScrollView, TextInput, Touchable, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Image, Keyboard, KeyboardAvoidingView, ScrollView, TextInput, Touchable, TouchableOpacity, View } from "react-native";
 import Text from "../components/Text";
 import { ArrowLeft, Camera, EllipsisVertical, FileDown, MessageSquareX, Paperclip, Phone, SendHorizontal, SquarePen, Users, Video } from "lucide-react-native";
-import Constants from "expo-constants";
 import { Colors } from "../utils/constants";
 import { useEffect, useRef, useState } from "react";
 import { fetchChatPage } from "../utils/api";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 type HeaderDetails = {
     from: string;
@@ -103,6 +103,7 @@ function Header({ headerDetails }: { headerDetails: HeaderDetails }) {
     const [dropdownOpen, setDropdownOpen] = useState(false);
     return <View style={{
         padding: 16,
+        paddingTop: 8,
         gap: 16,
         borderBottomWidth: 1,
         borderColor: Colors.lightSeparator,
@@ -208,10 +209,25 @@ function Header({ headerDetails }: { headerDetails: HeaderDetails }) {
 
 function MessageBox() {
     const [attachmentMenuOpen, setAttachmentMenuOpen] = useState(false);
+    const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
+
+    useEffect(() => {
+        const showSubscription = Keyboard.addListener('keyboardDidShow', () => setIsKeyboardVisible(true));
+        const hideSubscription = Keyboard.addListener('keyboardDidHide', () => setIsKeyboardVisible(false));
+
+        return () => {
+            showSubscription.remove();
+            hideSubscription.remove();
+        };
+    }, []);
+
+
     return <KeyboardAvoidingView style={{
-        padding: 16,
+        paddingHorizontal: 16,
         paddingTop: 4,
+        paddingBottom: 0,
     }}
+        keyboardVerticalOffset={isKeyboardVisible ? 0 : -40}
         behavior="padding">
         <View style={{
             flexDirection: 'row',
@@ -299,6 +315,8 @@ export default function Chat() {
             const nativeEvent = event.nativeEvent;
             const contentHeightBefore = nativeEvent.contentSize.height;
 
+            await new Promise(resolve => setTimeout(resolve, 500)); // wait 500ms
+
             const newPage = currentPage + 1;
             console.log('loading... new page: ', newPage);
             const olderMessages = (await fetchChatPage(newPage)).chats;
@@ -337,10 +355,9 @@ export default function Chat() {
 
 
     return (
-        <View style={{
+        <SafeAreaView style={{
             backgroundColor: Colors.background,
             flex: 1,
-            paddingTop: Constants.statusBarHeight,
         }}>
             <Header headerDetails={headerDetails} />
             <ScrollView
@@ -363,8 +380,7 @@ export default function Chat() {
                 )}
             </ScrollView>
             <MessageBox />
-
             <StatusBar style="dark" translucent />
-        </View>
+        </SafeAreaView>
     );
 }

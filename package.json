@@ -14,9 +14,12 @@
     "expo": "~53.0.20",
     "expo-router": "^5.1.4",
     "expo-status-bar": "~2.2.3",
+    "install": "^0.13.0",
     "lucide-react-native": "^0.536.0",
+    "npx": "^10.2.2",
     "react": "19.0.0",
-    "react-native": "0.79.5"
+    "react-native": "0.79.5",
+    "react-native-safe-area-context": "^5.5.2"
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",
