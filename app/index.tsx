@@ -1,7 +1,7 @@
 import { StatusBar } from "expo-status-bar";
 import { ActivityIndicator, Image, Keyboard, KeyboardAvoidingView, ScrollView, TextInput, Touchable, TouchableOpacity, View } from "react-native";
 import Text from "../components/Text";
-import { ArrowLeft, Camera, EllipsisVertical, FileDown, MessageSquareX, Paperclip, Phone, SendHorizontal, SquarePen, Users, Video } from "lucide-react-native";
+import { ArrowLeft, Camera, Check, EllipsisVertical, FileDown, MessageSquareX, Paperclip, Phone, SendHorizontal, SquarePen, Users, Video } from "lucide-react-native";
 import { Colors } from "../utils/constants";
 import { useEffect, useRef, useState } from "react";
 import { fetchChatPage } from "../utils/api";
@@ -54,6 +54,20 @@ function ChatMessage({ message }: { message: Message }) {
                 borderRadius: 12
             }}
         />}
+        {!message.sender.self && message.sender.is_kyc_verified && <View
+            style={{
+                position: 'absolute',
+                top: 15,
+                left: 30,
+                borderRadius: 12,
+                padding: 1,
+                backgroundColor: Colors.accent,
+            }}>
+            <Check
+                color={Colors.light}
+                size={8}
+            />
+        </View>}
         <View style={[
             {
                 backgroundColor: message.sender.self ? Colors.accent : Colors.light,
@@ -260,10 +274,10 @@ function MessageBox({ sendMessage }: { sendMessage: (message: string) => void })
                 value={message}
                 onChangeText={setMessage}
             />
-            <TouchableOpacity style={{paddingHorizontal: 8}} onPress={() => setAttachmentMenuOpen(!attachmentMenuOpen)}>
+            <TouchableOpacity style={{ paddingHorizontal: 8 }} onPress={() => setAttachmentMenuOpen(!attachmentMenuOpen)}>
                 <Paperclip color={Colors.textPrimary} size={20} />
             </TouchableOpacity>
-            <TouchableOpacity style={{paddingHorizontal: 8, opacity: message ? 1 : 0.4}} onPress={handleSend}>
+            <TouchableOpacity style={{ paddingHorizontal: 8, opacity: message ? 1 : 0.4 }} onPress={handleSend}>
                 <SendHorizontal color={Colors.textPrimary} size={20} />
             </TouchableOpacity>
             <View style={{
@@ -342,7 +356,7 @@ export default function Chat() {
                 const contentHeightAfter = nativeEvent.contentSize.height;
                 const addedHeight = contentHeightAfter - contentHeightBefore;
 
-                scrollViewRef.current?.scrollTo({ y: addedHeight, animated: false });
+                scrollViewRef.current?.scrollTo({ y: addedHeight, animated: true });
 
                 setLoading(false);
             }, 0);
