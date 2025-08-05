@@ -27,6 +27,11 @@ type Message = {
     time: string;
 }
 
+function generateRandomId(length: number = 10): string {
+    const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    return Array.from({ length }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+}
+
 function formatDate(date: Date): string {
     const day = date.getDate();
     const month = date.toLocaleString('en-US', { month: 'short' }).toUpperCase(); // 'Jan' -> 'JAN'
@@ -56,7 +61,6 @@ function ChatMessage({ message }: { message: Message }) {
                 paddingVertical: 10,
                 elevation: 3,
                 borderRadius: 12,
-                borderTopLeftRadius: 0,
                 maxWidth: '85%',
             },
             message.sender.self ? {
@@ -207,9 +211,10 @@ function Header({ headerDetails }: { headerDetails: HeaderDetails }) {
     </View>;
 }
 
-function MessageBox() {
+function MessageBox({ sendMessage }: { sendMessage: (message: string) => void }) {
     const [attachmentMenuOpen, setAttachmentMenuOpen] = useState(false);
     const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
+    const [message, setMessage] = useState('');
 
     useEffect(() => {
         const showSubscription = Keyboard.addListener('keyboardDidShow', () => setIsKeyboardVisible(true));
@@ -221,6 +226,11 @@ function MessageBox() {
         };
     }, []);
 
+    const handleSend = () => {
+        if (!message) return;
+        sendMessage(message);
+        setMessage('');
+    }
 
     return <KeyboardAvoidingView style={{
         paddingHorizontal: 16,
@@ -232,7 +242,6 @@ function MessageBox() {
         <View style={{
             flexDirection: 'row',
             alignItems: 'center',
-            gap: 16,
             backgroundColor: Colors.light,
             paddingHorizontal: 12,
             marginBottom: 8,
@@ -246,11 +255,15 @@ function MessageBox() {
             }}
                 placeholderTextColor={Colors.textLight}
                 placeholder="Reply to @Rohit Yadav"
+                multiline
+                numberOfLines={3}
+                value={message}
+                onChangeText={setMessage}
             />
-            <TouchableOpacity onPress={() => setAttachmentMenuOpen(!attachmentMenuOpen)}>
+            <TouchableOpacity style={{paddingHorizontal: 8}} onPress={() => setAttachmentMenuOpen(!attachmentMenuOpen)}>
                 <Paperclip color={Colors.textPrimary} size={20} />
             </TouchableOpacity>
-            <TouchableOpacity>
+            <TouchableOpacity style={{paddingHorizontal: 8, opacity: message ? 1 : 0.4}} onPress={handleSend}>
                 <SendHorizontal color={Colors.textPrimary} size={20} />
             </TouchableOpacity>
             <View style={{
@@ -336,6 +349,23 @@ export default function Chat() {
         }
     };
 
+    const sendMessage = (message: string) => {
+        setMessages(messages => {
+            return [{
+                id: generateRandomId(),
+                message,
+                sender: {
+                    user_id: 'custom',
+                    self: true,
+                    image: '',
+                    is_kyc_verified: false,
+                },
+                time: new Date().toISOString()
+            }, ...messages];
+        });
+        scrollViewRef.current?.scrollToEnd({ animated: true });
+    }
+
     useEffect(() => {
         fetchChatPage(currentPage).then((response) => {
             setMessages(response.chats);
@@ -363,7 +393,7 @@ export default function Chat() {
             <ScrollView
                 style={{ flex: 1 }}
                 contentContainerStyle={{
-                    gap: 20,
+                    gap: 10,
                     flexDirection: 'column-reverse',
                     flexGrow: 1,
                     paddingVertical: 12,
@@ -379,7 +409,7 @@ export default function Chat() {
                     </View>
                 )}
             </ScrollView>
-            <MessageBox />
+            <MessageBox sendMessage={sendMessage} />
             <StatusBar style="dark" translucent />
         </SafeAreaView>
     );
