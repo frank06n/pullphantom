@@ -284,7 +284,7 @@ function MessageBox({ sendMessage }: { sendMessage: (message: string) => void })
                 position: 'absolute',
                 top: 0,
                 right: 0,
-                transform: [{ translateY: '-105%' }, { translateX: 5 }],
+                transform: [{ translateY: '-105%' }, { translateX: -5 }],
                 opacity: attachmentMenuOpen ? 1 : 0,
                 backgroundColor: Colors.primary,
                 flexDirection: 'row',
