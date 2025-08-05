@@ -17,7 +17,7 @@ This repository contains the source code for a React Native chat screen applicat
 
 Here is a screencast of the application running on an Android/iOS device, demonstrating its features and functionality.
 
-**[Link to Screencast](https://www.youtube.com/shorts/rFCTa76kXyc)**
+**[Link to Screencast](https://www.youtube.com/watch?v=rFCTa76kXyc)**
 
 -----
 
