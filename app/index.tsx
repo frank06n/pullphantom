@@ -1,7 +1,7 @@
 import { StatusBar } from "expo-status-bar";
 import { ActivityIndicator, Image, KeyboardAvoidingView, ScrollView, TextInput, Touchable, TouchableOpacity, View } from "react-native";
 import Text from "../components/Text";
-import { ArrowLeft, EllipsisVertical, Paperclip, SendHorizontal, SquarePen } from "lucide-react-native";
+import { ArrowLeft, Camera, EllipsisVertical, FileDown, MessageSquareX, Paperclip, Phone, SendHorizontal, SquarePen, Users, Video } from "lucide-react-native";
 import Constants from "expo-constants";
 import { Colors } from "../utils/constants";
 import { useEffect, useRef, useState } from "react";
@@ -99,6 +99,186 @@ function DateSeparatorItem({ date }: { date?: Date }) {
     </View>;
 }
 
+function Header({ headerDetails }: { headerDetails: HeaderDetails }) {
+    const [dropdownOpen, setDropdownOpen] = useState(false);
+    return <View style={{
+        padding: 16,
+        gap: 16,
+        borderBottomWidth: 1,
+        borderColor: Colors.lightSeparator,
+    }}>
+        <View style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 16,
+        }}>
+            <TouchableOpacity>
+                <ArrowLeft color={Colors.textPrimary} size={24} />
+            </TouchableOpacity>
+            <Text style={{
+                flex: 1,
+                fontSize: 24,
+                color: Colors.textPrimary
+            }} _fontWeight="700">
+                {headerDetails.name}
+            </Text>
+            <TouchableOpacity>
+                <SquarePen color={Colors.textPrimary} size={24} />
+            </TouchableOpacity>
+        </View>
+        <View style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 16,
+        }}>
+            <Image source={{ uri: 'https://picsum.photos/300' }}
+                style={{
+                    width: 48,
+                    height: 48,
+                    borderRadius: 24
+                }} />
+            <View style={{ flex: 1 }}>
+                <Text style={{
+                    fontSize: 18,
+                    color: Colors.textSecondary
+                }}>
+                    {"From "}
+                    <Text _fontWeight="600" style={{ color: Colors.textPrimary }}>{headerDetails.from}</Text>
+                </Text>
+                <Text style={{
+                    fontSize: 18,
+                    color: Colors.textSecondary
+                }}>
+                    {"To "}
+                    <Text _fontWeight="600" style={{ color: Colors.textPrimary }}>{headerDetails.to}</Text>
+                </Text>
+            </View>
+            <TouchableOpacity onPress={() => setDropdownOpen(!dropdownOpen)}>
+                <EllipsisVertical color={Colors.textPrimary} size={24} />
+            </TouchableOpacity>
+            <View style={{
+                position: 'absolute',
+                opacity: dropdownOpen ? 1 : 0,
+                top: 0,
+                right: 0,
+                transform: [{ translateY: 48 }],
+                backgroundColor: Colors.light,
+                borderRadius: 8,
+                zIndex: 1,
+                elevation: 6,
+            }} pointerEvents={dropdownOpen ? 'auto' : 'none'}>
+                <TouchableOpacity style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    padding: 12,
+                    paddingHorizontal: 16,
+                    gap: 12,
+                    borderBottomWidth: 1,
+                    borderColor: Colors.lightSeparator
+                }}>
+                    <Users color={Colors.textPrimary} size={20} />
+                    <Text style={{ color: Colors.textPrimary }}>Members</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    padding: 12,
+                    paddingHorizontal: 16,
+                    gap: 12,
+                    borderBottomWidth: 1,
+                    borderColor: Colors.lightSeparator
+                }}>
+                    <Phone color={Colors.textPrimary} size={20} />
+                    <Text style={{ color: Colors.textPrimary }}>Share Number</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    padding: 12,
+                    paddingHorizontal: 16,
+                    gap: 12,
+                }}>
+                    <MessageSquareX color={Colors.textPrimary} size={20} />
+                    <Text style={{ color: Colors.textPrimary }}>Report</Text>
+                </TouchableOpacity>
+            </View>
+        </View>
+    </View>;
+}
+
+function MessageBox() {
+    const [attachmentMenuOpen, setAttachmentMenuOpen] = useState(false);
+    return <KeyboardAvoidingView style={{
+        padding: 16,
+        paddingTop: 4,
+    }}
+        behavior="padding">
+        <View style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 16,
+            backgroundColor: Colors.light,
+            paddingHorizontal: 12,
+            marginBottom: 8,
+            borderRadius: 8,
+            elevation: 1,
+        }}>
+            <TextInput style={{
+                backgroundColor: 'white',
+                color: Colors.textPrimary,
+                flex: 1,
+            }}
+                placeholderTextColor={Colors.textLight}
+                placeholder="Reply to @Rohit Yadav"
+            />
+            <TouchableOpacity onPress={() => setAttachmentMenuOpen(!attachmentMenuOpen)}>
+                <Paperclip color={Colors.textPrimary} size={20} />
+            </TouchableOpacity>
+            <TouchableOpacity>
+                <SendHorizontal color={Colors.textPrimary} size={20} />
+            </TouchableOpacity>
+            <View style={{
+                position: 'absolute',
+                top: 0,
+                right: 0,
+                transform: [{ translateY: '-105%' }, { translateX: 5 }],
+                opacity: attachmentMenuOpen ? 1 : 0,
+                backgroundColor: Colors.primary,
+                flexDirection: 'row',
+                alignItems: 'center',
+                borderRadius: 100,
+                paddingHorizontal: 8,
+                zIndex: 1,
+                elevation: 2,
+            }} pointerEvents={attachmentMenuOpen ? 'auto' : 'none'}>
+                <TouchableOpacity style={{
+                    padding: 12, paddingHorizontal: 8,
+                }}>
+                    <Camera color={Colors.light} size={20} />
+                </TouchableOpacity>
+                <TouchableOpacity style={{
+                    padding: 12, paddingHorizontal: 8,
+                }}>
+                    <Video color={Colors.light} size={20} />
+                </TouchableOpacity>
+                <TouchableOpacity style={{
+                    padding: 12, paddingHorizontal: 8,
+                }}>
+                    <FileDown color={Colors.light} size={20} />
+                </TouchableOpacity>
+                <View style={{
+                    position: 'absolute',
+                    bottom: 0,
+                    transform: [{ translateX: 55 }, { translateY: 5 }, { rotate: '45deg' }],
+                    backgroundColor: Colors.primary,
+                    width: 12,
+                    height: 12,
+                }} />
+            </View>
+        </View>
+    </KeyboardAvoidingView>;
+}
+
 export default function Chat() {
     const [loading, setLoading] = useState(false);
     const [currentPage, setCurrentPage] = useState(0);
@@ -151,7 +331,7 @@ export default function Chat() {
 
     useEffect(() => {
         if (currentPage === 0 && scrollViewRef.current) {
-            scrollViewRef.current.scrollToEnd({ animated: false });   
+            scrollViewRef.current.scrollToEnd({ animated: false });
         }
     }, [messages]);
 
@@ -162,63 +342,7 @@ export default function Chat() {
             flex: 1,
             paddingTop: Constants.statusBarHeight,
         }}>
-            <View style={{
-                padding: 16,
-                gap: 16,
-                borderBottomWidth: 0.5,
-                borderColor: Colors.textLight,
-            }}>
-                <View style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: 16,
-                }}>
-                    <TouchableOpacity>
-                        <ArrowLeft color={Colors.textPrimary} size={24} />
-                    </TouchableOpacity>
-                    <Text style={{
-                        flex: 1,
-                        fontSize: 24,
-                        color: Colors.textPrimary
-                    }} _fontWeight="700">
-                        {headerDetails.name}
-                    </Text>
-                    <TouchableOpacity>
-                        <SquarePen color={Colors.textPrimary} size={24} />
-                    </TouchableOpacity>
-                </View>
-                <View style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: 16,
-                }}>
-                    <Image source={{ uri: 'https://picsum.photos/300' }}
-                        style={{
-                            width: 48,
-                            height: 48,
-                            borderRadius: 24
-                        }}/>
-                    <View style={{ flex: 1 }}>
-                        <Text style={{
-                            fontSize: 18,
-                            color: Colors.textSecondary
-                        }}>
-                            {"From "}
-                            <Text _fontWeight="600" style={{ color: Colors.textPrimary }}>{headerDetails.from}</Text>
-                        </Text>
-                        <Text style={{
-                            fontSize: 18,
-                            color: Colors.textSecondary
-                        }}>
-                            {"To "}
-                            <Text _fontWeight="600" style={{ color: Colors.textPrimary }}>{headerDetails.to}</Text>
-                        </Text>
-                    </View>
-                    <TouchableOpacity>
-                        <EllipsisVertical color={Colors.textPrimary} size={24} />
-                    </TouchableOpacity>
-                </View>
-            </View>
+            <Header headerDetails={headerDetails} />
             <ScrollView
                 style={{ flex: 1 }}
                 contentContainerStyle={{
@@ -238,36 +362,8 @@ export default function Chat() {
                     </View>
                 )}
             </ScrollView>
-            <KeyboardAvoidingView style={{
-                padding: 16,
-                paddingTop: 4,
-            }}
-                behavior="padding">
-                <View style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: 16,
-                    backgroundColor: Colors.light,
-                    paddingHorizontal: 12,
-                    marginBottom: 8,
-                    borderRadius: 8,
-                    elevation: 1,
-                }}>
-                    <TextInput style={{
-                        color: Colors.textPrimary,
-                        flex: 1,
-                    }}
-                        placeholderTextColor={Colors.textLight}
-                        placeholder="Reply to @Rohit Yadav"
-                    />
-                    <TouchableOpacity>
-                        <Paperclip color={Colors.textPrimary} size={20} />
-                    </TouchableOpacity>
-                    <TouchableOpacity>
-                        <SendHorizontal color={Colors.textPrimary} size={20} />
-                    </TouchableOpacity>
-                </View>
-            </KeyboardAvoidingView>
+            <MessageBox />
+
             <StatusBar style="dark" translucent />
         </View>
     );
